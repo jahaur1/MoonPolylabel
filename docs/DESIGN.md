@@ -2,9 +2,17 @@
 
 [返回首页](../README.md) · [验收计划](VALIDATION.md)
 
-## 拟定接口
+## 模块与拟定接口
 
-拟提供 `polylabel`，输入一个多边形的环列表和必填的 `precision`。成功时返回 `x`、`y`、`distance` 三个双精度数，失败时返回可区分的错误。[样例](../examples/cases.json)中的 `rings` 和 `precision` 是输入，`expected.optimal_radius` 是用于验证 `distance` 的理论最优半径。
+MoonPolylabel 拟用 `jahaur1/polylabel` 作为模块路径。调用方在 `moon.pkg` 中以 `@polylabel` 导入。这里记录初审期的接口设计，包名和接口尚未发布。
+
+| 接口部分 | MoonBit 类型与含义 |
+| --- | --- |
+| `rings` | `Array[Array[(Double, Double)]]`，每一层环内保存有序坐标对 |
+| `precision` | 必填的 `Double` 命名参数 |
+| 返回值 | `Result[Label, LabelError]`。成功时读出 `Label` 的三个字段，失败时按 `LabelError` 分类 |
+
+`@polylabel.polylabel(rings, precision=0.001)` 成功时返回的 `x`、`y` 和 `distance` 均为双精度数。[样例](../examples/cases.json)中的 `rings` 和 `precision` 是输入，`expected.optimal_radius` 是用于验证 `distance` 的理论最优半径。
 
 | 输入 | 约定 |
 | --- | --- |
@@ -36,3 +44,7 @@
 设输出半径为 `r`，待放的圆形图标半径为 `a`，允许贴边。若 `a ≤ r`，当前点可用。若 `a > r + precision`，整个区域都放不下。介于两者之间时，可收紧精度再试。文字框用半对角线作保守检查，失败时仍可能存在合适的矩形摆放方式。
 
 结果只对输入的二维平面有效。经纬度须先由调用方投影，多片区域可逐片求解后比较半径。
+
+## 初审通过后的工程安排
+
+在 `moon.mod` 中声明模块名和 `src` 源码目录。将 `polylabel` 作为包的公开入口，点到边界的距离和网格队列留在包内。最小示例计划放在 `src/examples/minimal/cmd`，先求正方形的中心，再加入岛屿环，对照两次结果的可用半径。示例完成后，用同一组坐标验证首页说明和自动化测试。

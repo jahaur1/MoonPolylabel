@@ -1,29 +1,89 @@
-# MoonPolylabel · 最佳地图标注位置计算
+# jahaur1/polylabel
 
-把省名放在省界内，把湖名放在水面上，给有孔的零件找一处能放下编号的位置。MoonPolylabel 计划将 JavaScript 库 [Mapbox Polylabel](https://github.com/mapbox/polylabel) 移植到 MoonBit，为 GIS、计算几何和可视化工具寻找**尽量远离所有边界的内部点**。
+A proposed MoonBit port of [Mapbox Polylabel](https://github.com/mapbox/polylabel).
+Find a point inside a polygon that maximizes the distance to the nearest edge,
+including edges around holes. Use that distance to decide whether a map symbol fits.
 
-**初审阶段** · [项目申报草稿](PROPOSAL.md) · [接口与设计](docs/DESIGN.md) · [验收计划](docs/VALIDATION.md) · [样例数据](examples/cases.json)
+[中文申报书](PROPOSAL.md) · [接口设计](docs/DESIGN.md) · [验收计划](docs/VALIDATION.md) · [Example data](examples/cases.json)
 
-目前只有设计和预期结果。初审通过后再开发 MoonBit 包，尚无可运行接口或发布版本。
+> **API preview** · This proposal describes the intended package and calls.
+> MoonPolylabel has no installable release or runnable example yet.
 
-## 为什么不能直接用中心点？
+The compatibility target is the JavaScript implementation at
+[`c42103e`](https://github.com/mapbox/polylabel/tree/c42103e00ff06eda287d25a0980541bb107571d9).
+The port will cover signed distance, priority-queue search and precision-based pruning.
 
-即使没有孔，质心也可能在界外。[样例里的 L 形区域](examples/cases.json)由一个 6 × 6 的方形去掉右上角 4 × 4 的部分得到。它的质心 `(2.2, 2.2)` 恰好落在缺口里。理论最优标注点约为 `(1.172, 1.172)`。
+## Imports
 
-再看一个带孔的例子。把湖岸简化为边长 10 的正方形，中间是边长 2 的方形小岛。湖面的质心 `(5, 5)` 落在岛上。下图中绿色代表允许标注的水面。
+After release, add the module dependency and import the package in `moon.pkg`.
 
-![正方形湖面中央有一座方形小岛。左下角的候选圆与两条湖岸和小岛一角相切，另有三个对称的等价位置。](docs/courtyard.svg)
+```moonbit
+import {
+  "jahaur1/polylabel" @polylabel,
+}
+```
 
-选左下角的解，圆心约为 `(2.343, 2.343)`。半径 2 的圆形图标可以放下，半径 2.5 的就放不下。其余三个角同样好。对矩形文字框，还应按实际宽高检查，不能只比较文字高度。
+## Minimal example
 
-## 首版范围
+Pass the outer ring first. Coordinates and precision use the same units.
 
-- 一个平面多边形，可带多个孔。坐标可用像素或投影后的长度单位。
-- 调用者指定精度。精度约束可用半径的误差，多解时允许返回不同位置。
-- 对空环、退化环、非法精度等给出明确错误。上游的粗精度行为与本项目的取舍见[设计说明](docs/DESIGN.md)。
+```moonbit
+let outer : Array[(Double, Double)] = [
+  (0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0),
+]
+let result = @polylabel.polylabel([outer], precision=0.001)
+```
 
-## 来源与许可
+For this square the exact optimum is the center. The expected fields of the
+successful result are shown in JSON for readability.
 
-计划用 MoonBit 移植 [Mapbox Polylabel](https://github.com/mapbox/polylabel) 的距离计算、优先队列搜索和精度剪枝思路。对照版本为 [c42103e](https://github.com/mapbox/polylabel/tree/c42103e00ff06eda287d25a0980541bb107571d9)，上游采用 [ISC](https://github.com/mapbox/polylabel/blob/c42103e00ff06eda287d25a0980541bb107571d9/LICENSE) 许可。几何样例与图解为本项目自拟，未引入上游代码或数据文件。
+```json
+{ "x": 5.0, "y": 5.0, "distance": 5.0 }
+```
 
-本项目采用 [ISC 许可](LICENSE)。后续若引入上游材料，将保留对应的版权和许可声明。文档整理与样例设计使用了 AI 辅助。
+## Label a lake with an island
+
+Add the island as a second ring. The old center now falls on land.
+
+```moonbit
+let island : Array[(Double, Double)] = [
+  (4.0, 4.0), (4.0, 6.0), (6.0, 6.0), (6.0, 4.0),
+]
+let lake = @polylabel.polylabel([outer, island], precision=0.001)
+```
+
+![A square lake with a central island. Four points have equal clearance. The lower-left circle touches the two shores and a corner of the island.](docs/courtyard.svg)
+
+One optimal point is approximately `(2.343, 2.343)`. A circular marker of
+radius 2 fits there. A marker of radius 2.5 cannot fit anywhere in the lake.
+The other three highlighted points are equally good.
+
+## Scope and compatibility
+
+| Input or behavior | Planned behavior |
+| --- | --- |
+| One planar polygon | An outer ring followed by zero or more holes. Either winding order is accepted. |
+| Successful call | `Ok(label)` with `x`, `y` and `distance` in the input coordinate system. |
+| Multiple optima | Any point satisfying the distance tolerance is valid. |
+| Coarse precision | Require positive clearance for valid polygons. The [upstream tests](https://github.com/mapbox/polylabel/blob/c42103e00ff06eda287d25a0980541bb107571d9/test/test.js) allow a boundary point in this case. |
+| Invalid inputs | Return `Err(...)` for empty input, degenerate rings, non-finite coordinates or invalid precision. |
+
+Project geographic coordinates onto a plane before calling the library.
+For a region with disconnected parts, evaluate each polygon separately.
+The first release excludes topology repair and collision handling between labels.
+
+## Precision and coordinates
+
+`precision` bounds how much clearance the search may lose relative to the
+optimum. It does not bound the coordinate error. In a 10 × 4 rectangle, every
+point from `(2, 2)` to `(8, 2)` on the center line has the same clearance of 2.
+
+The [eight reference cases](examples/cases.json) include that rectangle,
+an L-shaped region whose centroid lies outside it, and the lake above
+(`courtyard`). The [validation plan](docs/VALIDATION.md) gives the derivations.
+
+## License
+
+[ISC](LICENSE). The [upstream license](https://github.com/mapbox/polylabel/blob/c42103e00ff06eda287d25a0980541bb107571d9/LICENSE)
+is also ISC. The repository contains original fixtures and documentation
+prepared with AI assistance. No upstream source code or data files are bundled.
