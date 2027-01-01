@@ -13,6 +13,12 @@
       "expected": { "optimal_radius": 2 }
     },
     {
+      "id": "l-shaped-region",
+      "rings": [[[0, 0], [6, 0], [6, 2], [2, 2], [2, 6], [0, 6]]],
+      "precision": 0.001,
+      "expected": { "optimal_radius": 1.17157287525381 }
+    },
+    {
       "id": "courtyard",
       "rings": [
         [[0, 0], [10, 0], [10, 10], [0, 10]],
