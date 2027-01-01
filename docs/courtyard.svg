@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="410" viewBox="0 0 980 410" role="img" aria-labelledby="title desc">
+  <title id="title">Courtyard | Four equally good label positions</title>
+  <desc id="desc">A 10 by 10 floor with a 2 by 2 central opening. A circle of radius 2.343 at the lower left touches two outer walls and the nearest corner of the opening.</desc>
+  <rect width="980" height="410" rx="20" fill="#f5f9f7"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#143b3a">
+    <path d="M62 43H382V363H62Z M190 171H254V235H190Z" fill="#d3ebe2" fill-rule="evenodd" stroke="#20594f" stroke-width="2.5"/>
+    <g stroke="#a2cbbd" stroke-width="1" fill="none">
+      <path d="M126 43V363M190 43V170M190 236V363M254 43V170M254 236V363M318 43V363"/>
+      <path d="M62 107H382M62 171H189M255 171H382M62 235H189M255 235H382M62 299H382"/>
+    </g>
+    <g fill="none" stroke="#589788" stroke-width="1.8" stroke-dasharray="5 6">
+      <circle cx="136.981" cy="117.981" r="74.981"/>
+      <circle cx="307.019" cy="117.981" r="74.981"/>
+      <circle cx="307.019" cy="288.019" r="74.981"/>
+    </g>
+    <g fill="#f5f9f7" stroke="#357b6e" stroke-width="3">
+      <circle cx="136.981" cy="117.981" r="5"/>
+      <circle cx="307.019" cy="117.981" r="5"/>
+      <circle cx="307.019" cy="288.019" r="5"/>
+    </g>
+    <path d="M214 195L230 211M230 195L214 211" fill="none" stroke="#c15324" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="136.981" cy="288.019" r="74.981" stroke="#006051" stroke-width="3" fill="#8cdcc2" fill-opacity=".8"/>
+    <path d="M136.981 288.019L190 235" fill="none" stroke="#006051" stroke-width="2.5"/>
+    <circle cx="136.981" cy="288.019" r="6" fill="#004e43"/>
+    <circle cx="190" cy="235" r="4" fill="#004e43"/>
+    <text x="149" y="258" font-style="italic" font-size="19">r</text>
+    <g font-size="15" fill="#496863" text-anchor="middle">
+      <text x="62" y="389">0</text><text x="190" y="389">4</text><text x="254" y="389">6</text><text x="382" y="389">10</text>
+      <text x="39" y="48">10</text><text x="39" y="176">6</text><text x="39" y="240">4</text><text x="39" y="368">0</text>
+    </g>
+    <g transform="translate(455 0)">
+      <text y="63" font-size="16" fill="#287365" letter-spacing="2.5" font-weight="700">MOONPOLYLABEL  /  COURTYARD</text>
+      <text y="114" font-size="35" font-weight="700">Four valid anchors</text>
+      <text y="151" font-size="21" fill="#496863">10 × 10 floor, 2 × 2 opening</text>
+      <path d="M0 180H467" stroke="#b7cdc6"/>
+      <circle cx="10" cy="215" r="7" fill="#004e43"/>
+      <text x="37" y="222" font-size="21">Anchor (2.343, 2.343)</text>
+      <circle cx="10" cy="260" r="6" fill="none" stroke="#357b6e" stroke-width="3"/>
+      <text x="37" y="267" font-size="21">Same clearance by symmetry</text>
+      <path d="M4 299L16 311M16 299L4 311" stroke="#c15324" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="37" y="312" font-size="21">Centroid (5, 5) falls in the opening</text>
+      <text y="367" font-size="25" fill="#006051" font-weight="600">r = 4(2 − √2) ≈ 2.343</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "id": "square",
+      "rings": [[[0, 0], [10, 0], [10, 10], [0, 10]]],
+      "precision": 0.001,
+      "expected": { "optimal_radius": 5 }
+    },
+    {
+      "id": "corridor",
+      "rings": [[[0, 0], [10, 0], [10, 4], [0, 4], [0, 0]]],
+      "precision": 0.001,
+      "expected": { "optimal_radius": 2 }
+    },
+    {
+      "id": "courtyard",
+      "rings": [
+        [[0, 0], [10, 0], [10, 10], [0, 10]],
+        [[4, 4], [4, 6], [6, 6], [6, 4]]
+      ],
+      "precision": 0.001,
+      "expected": { "optimal_radius": 2.34314575050762 }
+    },
+    {
+      "id": "coarse-diamond",
+      "rings": [[[-2, 0], [0, -2], [2, 0], [0, 2]]],
+      "precision": 5,
+      "expected": { "optimal_radius": 1.4142135623730951, "strictly_interior": true }
+    },
+    {
+      "id": "empty",
+      "rings": [],
+      "precision": 1,
+      "expected": { "error": "EmptyPolygon" }
+    },
+    {
+      "id": "collinear",
+      "rings": [[[0, 0], [2, 1], [4, 2]]],
+      "precision": 0.1,
+      "expected": { "error": "DegenerateRing" }
+    },
+    {
+      "id": "zero-precision",
+      "rings": [[[0, 0], [4, 0], [0, 3]]],
+      "precision": 0,
+      "expected": { "error": "InvalidPrecision" }
+    }
+  ]
+}
